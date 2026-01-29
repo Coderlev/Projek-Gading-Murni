@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reset Password</title>
+
+    <!-- Google Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #0d47a1, #42a5f5, #ffffff);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 380px;
+        padding: 30px;
+        background: rgba(255, 255, 255, 0.97);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        text-align: center;
+      }
+
+      h2 {
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #0d47a1;
+      }
+
+      p {
+        font-size: 14px;
+        color: #444;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        margin-top: 18px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+
+      button {
+        margin-top: 20px;
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        border: none;
+        border-radius: 10px;
+        background: #0d47a1;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.2s;
+      }
+
+      button:hover {
+        background: #08306b;
+      }
+
+      .message {
+        margin-top: 12px;
+        font-size: 14px;
+        color: green;
+        display: none;
+      }
+
+      .error {
+        margin-top: 12px;
+        font-size: 14px;
+        color: red;
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>Reset Password</h2>
+      <p>Enter your new password below.</p>
+
+      <input id="newPassword" type="password" placeholder="New Password" />
+
+      <button onclick="resetPassword()">Update Password</button>
+
+      <div class="message" id="successMessage">
+        Password updated successfully!
+      </div>
+      <div class="error" id="errorMessage"></div>
+    </div>
+
+    <script>
+      // 🔧 Your Firebase config (already inserted)
+      const firebaseConfig = {
+        apiKey: "AIzaSyARdp1_E-WdmC3oAoHd9IUk-4o-hU9k9Qo",
+        authDomain: "trodatapp.firebaseapp.com",
+        projectId: "trodatapp",
+        storageBucket: "trodatapp.firebasestorage.app",
+        messagingSenderId: "416873041789",
+        appId: "1:416873041789:web:6fea917158c842dbcac614",
+        measurementId: "G-91RMSJM87W",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+
+      // ⬇️ Get oobCode from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const oobCode = urlParams.get("oobCode");
+
+      async function resetPassword() {
+        const newPassword = document.getElementById("newPassword").value;
+        const successMsg = document.getElementById("successMessage");
+        const errorMsg = document.getElementById("errorMessage");
+
+        successMsg.style.display = "none";
+        errorMsg.style.display = "none";
+
+        if (!newPassword) {
+          errorMsg.textContent = "Please enter a new password.";
+          errorMsg.style.display = "block";
+          return;
+        }
+
+        try {
+          await auth.confirmPasswordReset(oobCode, newPassword);
+          successMsg.style.display = "block";
+        } catch (error) {
+          errorMsg.textContent = error.message;
+          errorMsg.style.display = "block";
+        }
+      }
+    </script>
+  </body>
+</html>

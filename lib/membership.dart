@@ -12,8 +12,10 @@ class _MembershipPageState extends State<MembershipPage> {
 
   final List<Map<String, dynamic>> tiers = [
     {
-      "name": "Member",
-      "image": "assets/images/member_card.png",
+      "name": " ",
+      "image":
+          "https://raw.githubusercontent.com/Coderlev/ImagesGM/refs/heads/main/images/member_card.png",
+      "color": const Color(0xFF2196F3),
       "benefits": [
         {
           "icon": Icons.design_services,
@@ -43,8 +45,10 @@ class _MembershipPageState extends State<MembershipPage> {
       ]
     },
     {
-      "name": "Premium",
-      "image": "assets/images/premium_card.png",
+      "name": " ",
+      "image":
+          "https://raw.githubusercontent.com/Coderlev/ImagesGM/refs/heads/main/images/premium_card.png",
+      "color": const Color(0xFF3D3D3D),
       "benefits": [
         {
           "icon": Icons.design_services,
@@ -74,8 +78,10 @@ class _MembershipPageState extends State<MembershipPage> {
       ]
     },
     {
-      "name": "Platinum",
-      "image": "assets/images/platinum_card.png",
+      "name": " ",
+      "image":
+          "https://raw.githubusercontent.com/Coderlev/ImagesGM/refs/heads/main/images/platinum_card.png",
+      "color": const Color(0xFFADADAD),
       "benefits": [
         {
           "icon": Icons.design_services,
@@ -110,8 +116,10 @@ class _MembershipPageState extends State<MembershipPage> {
       ]
     },
     {
-      "name": "Diamond",
-      "image": "assets/images/diamond_card.png",
+      "name": " ",
+      "image":
+          "https://raw.githubusercontent.com/Coderlev/ImagesGM/refs/heads/main/images/diamond_card.png",
+      "color": const Color(0xFF4A90E2),
       "benefits": [
         {
           "icon": Icons.design_services,
@@ -151,18 +159,60 @@ class _MembershipPageState extends State<MembershipPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tierColor = tiers[currentIndex]["color"] as Color;
+
     return Scaffold(
-      backgroundColor: Colors.white, // 👈 makes whole page background white
-      appBar: AppBar(
-        title: const Text("Membership"),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 1,
-      ),
-      body: Column(
+      backgroundColor: Colors.white,
+      body: Stack(
         children: [
-          const SizedBox(height: 20),
+          // Animated Background Gradient
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeInOut,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white,
+                  tierColor.withOpacity(0.05),
+                  tierColor.withOpacity(0.1),
+                  Colors.white,
+                ],
+              ),
+            ),
+          ),
+
+          // Main Content
+          Column(
+            children: [
+              AppBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                title: const Text(
+                  "Membership",
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1976D2),
+                  ),
+                ),
+                centerTitle: true,
+                foregroundColor: Colors.black,
+              ),
+              _buildContent(),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    return Expanded(
+      child: Column(
+        children: [
+          const SizedBox(height: 24),
 
           // Swipeable Membership Cards
           SizedBox(
@@ -177,51 +227,64 @@ class _MembershipPageState extends State<MembershipPage> {
                 final tier = tiers[index];
                 return Container(
                   margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          offset: const Offset(0, 4)),
+                        color: tier["color"].withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
                     ],
-                    image: DecorationImage(
-                      image: AssetImage(tier["image"]),
-                      fit: BoxFit.cover,
-                    ),
                   ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        top: 20,
-                        left: 20,
-                        child: Text(
-                          tier["name"],
-                          style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Stack(
+                      children: [
+                        Image.network(
+                          tier["image"],
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: tier["color"],
+                              child: const Center(
+                                child: Icon(Icons.error, color: Colors.white),
+                              ),
+                            );
+                          },
+                        ),
+                        Positioned(
+                          top: 20,
+                          left: 20,
+                          child: Text(
+                            tier["name"],
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              letterSpacing: 0.5,
+                            ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        bottom: 20,
-                        left: 20,
-                        child: const Text(
-                          "1234 5678 9012 3456",
-                          style: TextStyle(fontSize: 18, color: Colors.white),
+                        Positioned(
+                          bottom: 20,
+                          right: 20,
+                          child: const Text(
+                            "PT. Gading Murni",
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 13,
+                              color: Colors.white70,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
                         ),
-                      ),
-                      Positioned(
-                        bottom: 20,
-                        right: 20,
-                        child: const Text(
-                          "PT. Gading Murni",
-                          style: TextStyle(fontSize: 14, color: Colors.white70),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 );
               },
@@ -233,43 +296,111 @@ class _MembershipPageState extends State<MembershipPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(
               tiers.length,
-              (index) => Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                width: currentIndex == index ? 12 : 8,
+              (index) => AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                width: currentIndex == index ? 24 : 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: currentIndex == index ? Colors.blue : Colors.grey,
+                  color: currentIndex == index
+                      ? tiers[currentIndex]["color"]
+                      : tiers[currentIndex]["color"].withOpacity(0.3),
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
             ),
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
+
+          // Membership Benefits Title
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: Row(
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 600),
+                  width: 4,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: tiers[currentIndex]["color"],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  "Benefit ${tiers[currentIndex]["name"]}",
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: tiers[currentIndex]["color"],
+                  ),
+                ),
+              ],
+            ),
+          ),
 
           // Membership Benefits (dynamic based on currentIndex)
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               itemCount: tiers[currentIndex]["benefits"].length,
               itemBuilder: (context, i) {
                 final benefit = tiers[currentIndex]["benefits"][i];
-                return Card(
-                  color: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: Colors.grey, width: 1),
+                final tierColor = tiers[currentIndex]["color"] as Color;
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: tierColor.withOpacity(0.15),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  margin: const EdgeInsets.symmetric(vertical: 6),
                   child: ListTile(
-                    leading:
-                        Icon(benefit["icon"], color: Colors.blue, size: 36),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    leading: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: tierColor.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        benefit["icon"],
+                        color: tierColor,
+                        size: 28,
+                      ),
+                    ),
                     title: Text(
                       benefit["title"],
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        color: tierColor,
+                      ),
                     ),
-                    subtitle: Text(benefit["desc"]),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        benefit["desc"],
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13,
+                          color: Color(0xFF546E7A),
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
                   ),
                 );
               },

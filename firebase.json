@@ -1,0 +1,43 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "trodatapp",
+          "appId": "1:416873041789:android:03e8c0631bf221b4cac614",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "trodatapp",
+          "configurations": {
+            "android": "1:416873041789:android:03e8c0631bf221b4cac614",
+            "ios": "1:416873041789:ios:04730e81fc97a13fcac614",
+            "macos": "1:416873041789:ios:04730e81fc97a13fcac614",
+            "web": "1:416873041789:web:6fea917158c842dbcac614",
+            "windows": "1:416873041789:web:f0f01ab746f63ec0cac614"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/reset/**",
+        "destination": "/reset.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

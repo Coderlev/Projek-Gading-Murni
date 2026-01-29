@@ -30,12 +30,19 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  intl: ^0.19.0
-
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
+    
   cupertino_icons: ^1.0.6
+  intl: ^0.19.0
+  url_launcher: ^6.3.0
+
+  # 🔥 Firebase (matching versions)
+  firebase_core: ^3.15.2
+  cloud_firestore: ^5.4.0
+  firebase_auth: ^5.3.0
+
+  # 📁 File & Excel imports
+  excel: ^2.1.0
+  file_picker: ^8.0.0
 
 dev_dependencies:
   flutter_test:
@@ -55,14 +62,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  assets:
-    - assets/
-    - assets/images/trodat_blue.png
-    - assets/images/logo.png
-    - assets/images/member_card.png
-    - assets/images/premium_card.png
-    - assets/images/platinum_card.png
-    - assets/images/diamond_card.png
+  
+    
 
   fonts:
     - family: Poppins

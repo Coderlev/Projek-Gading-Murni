@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "416873041789",
+    "project_id": "trodatapp",
+    "storage_bucket": "trodatapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:416873041789:android:03e8c0631bf221b4cac614",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDN1Qlk-lC1OjoztibjBEDsKr49GNnGOA0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -52,7 +52,7 @@ class CustomBottomNavBar extends StatelessWidget {
               _buildNavItem(
                 context,
                 icon: Icons.access_time,
-                label: "History",
+                label: "Wishlist",
                 index: 2,
               ),
               _buildNavItem(

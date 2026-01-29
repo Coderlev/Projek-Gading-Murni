@@ -1,5 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'home.dart';
+import 'services/firestore_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -21,6 +24,7 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
+        height: MediaQuery.of(context).size.height, // 👈 full screen height
         width: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -38,8 +42,8 @@ class _RegisterPageState extends State<RegisterPage> {
               SizedBox(
                 height: 70,
                 width: 70,
-                child: Image.asset(
-                  "assets/images/logo.png",
+                child: Image.network(
+                  "https://raw.githubusercontent.com/Coderlev/ImagesGM/refs/heads/main/images/logo.png",
                   fit: BoxFit.contain,
                 ),
               ),
@@ -211,12 +215,59 @@ class _RegisterPageState extends State<RegisterPage> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        onPressed: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => const HomePage()),
-                          );
+                        onPressed: () async {
+                          final name = nameController.text.trim();
+                          final email = emailController.text.trim();
+                          final password = passwordController.text.trim();
+                          final dob = dobController.text.trim();
+                          final phone = phoneController.text.trim();
+
+                          if (name.isEmpty ||
+                              email.isEmpty ||
+                              password.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text("Please fill in all fields")),
+                            );
+                            return;
+                          }
+
+                          try {
+                            // 1️⃣ Create user in Firebase Authentication
+                            final credential = await FirebaseAuth.instance
+                                .createUserWithEmailAndPassword(
+                                    email: email, password: password);
+
+                            // 2️⃣ Save user info to Firestore
+                            await FirebaseFirestore.instance
+                                .collection('users')
+                                .doc(credential.user!.uid)
+                                .set({
+                              'fullName': name,
+                              'email': email,
+                              'dob': dob,
+                              'phoneNumber': phone,
+                              'location':
+                                  'Indonesia', // or from another TextField
+                              'membershipTier': 'basic',
+                              'points': 0,
+                              'role': 'customer',
+                              'createdAt': DateTime.now(),
+                            });
+
+                            // 3️⃣ Navigate to HomePage
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => const HomePage()),
+                            );
+                          } on FirebaseAuthException catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  content:
+                                      Text(e.message ?? "Registration failed")),
+                            );
+                          }
                         },
                         child: const Text(
                           "Sign Up",

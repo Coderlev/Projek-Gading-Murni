@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'register.dart';
 import 'home.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'forgot_password_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -19,6 +21,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
+        height: MediaQuery.of(context).size.height, // 👈 full screen height
         width: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -35,8 +38,8 @@ class _LoginPageState extends State<LoginPage> {
               // Logo
               SizedBox(
                 child: SizedBox(
-                  child: Image.asset(
-                    "assets/images/logo.png",
+                  child: Image.network(
+                    "https://raw.githubusercontent.com/Coderlev/ImagesGM/refs/heads/main/images/logo.png",
                     fit: BoxFit.contain,
                   ),
                 ),
@@ -82,22 +85,6 @@ class _LoginPageState extends State<LoginPage> {
               ),
 
               const SizedBox(height: 30),
-
-              const SizedBox(height: 20),
-
-              // Divider
-              Row(
-                children: const [
-                  Expanded(child: Divider(thickness: 1)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    child: Text("Or login with"),
-                  ),
-                  Expanded(child: Divider(thickness: 1)),
-                ],
-              ),
-
-              const SizedBox(height: 20),
 
               // White card containing Email, Password, and Login button
               Container(
@@ -175,13 +162,22 @@ class _LoginPageState extends State<LoginPage> {
                                   _rememberMe = val ?? false;
                                 });
                               },
+                              activeColor: Colors.blue,
+                              checkColor: Colors.white,
                             ),
                             const Text("Remember me"),
                           ],
                         ),
+
+                        // 🔹 Forgot Password Button
                         GestureDetector(
                           onTap: () {
-                            // TODO: Forgot password
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ForgotPasswordPage(),
+                              ),
+                            );
                           },
                           child: const Text(
                             "Forgot Password ?",
@@ -201,12 +197,37 @@ class _LoginPageState extends State<LoginPage> {
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => const HomePage()),
-                          );
+                        onPressed: () async {
+                          try {
+                            final email = _emailController.text.trim();
+                            final password = _passwordController.text.trim();
+
+                            // 🔑 Firebase login
+                            final userCredential = await FirebaseAuth.instance
+                                .signInWithEmailAndPassword(
+                                    email: email, password: password);
+
+                            if (userCredential.user != null) {
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => const HomePage()),
+                              );
+                            }
+                          } on FirebaseAuthException catch (e) {
+                            String message;
+                            if (e.code == 'user-not-found') {
+                              message = 'No user found with this email.';
+                            } else if (e.code == 'wrong-password') {
+                              message = 'Incorrect password.';
+                            } else {
+                              message = 'Login failed. Please try again.';
+                            }
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(message)),
+                            );
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF007BFF),

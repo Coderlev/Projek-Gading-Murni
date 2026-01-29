@@ -1,72 +1,47 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/home.dart';
-import 'package:flutter_application_1/wishlist.dart';
 import 'package:intl/intl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_application_1/home.dart';
+import 'services/firestore_service.dart';
 import 'wishlist.dart';
-import 'home.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({super.key});
+  final String initialCategory;
+  const CatalogPage({super.key, this.initialCategory = "All"});
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
 }
 
 class _CatalogPageState extends State<CatalogPage> {
+  final FirestoreService firestoreService = FirestoreService();
   String selectedCategory = "All";
   String selectedFilter = "";
+  User? currentUser; // ✅ store Firebase user safely
 
-  // Products
-  final List<Map<String, dynamic>> products = [
-    {
-      "image": "assets/images/trodat_blue.png",
-      "name": "TRODAT 3642",
-      "price": 120000,
-      "isFavorite": false
-    },
-    {
-      "image": "assets/images/trodat_blue.png",
-      "name": "TRODAT 368",
-      "price": 150000,
-      "isFavorite": false
-    },
-    {
-      "image": "assets/images/trodat_blue.png",
-      "name": "TRODAT 4820",
-      "price": 100000,
-      "isFavorite": false
-    },
-    {
-      "image": "assets/images/trodat_blue.png",
-      "name": "TRODAT 4912",
-      "price": 135000,
-      "isFavorite": false
-    },
-    {
-      "image": "assets/images/trodat_blue.png",
-      "name": "TRODAT 4729",
-      "price": 180000,
-      "isFavorite": false
-    },
-    {
-      "image": "assets/images/trodat_blue.png",
-      "name": "TRODAT 5205",
-      "price": 200000,
-      "isFavorite": false
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    currentUser = FirebaseAuth.instance.currentUser;
+    selectedCategory = widget.initialCategory;
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Copy dulu biar bisa di-sort tanpa ganggu original
-    List<Map<String, dynamic>> displayedProducts = List.from(products);
-
-    // Sorting berdasarkan filter
-    if (selectedFilter == "Highest") {
-      displayedProducts.sort((a, b) => b["price"].compareTo(a["price"]));
-    } else if (selectedFilter == "Lowest") {
-      displayedProducts.sort((a, b) => a["price"].compareTo(b["price"]));
+    // ✅ Check login first
+    if (currentUser == null) {
+      return const Scaffold(
+        body: Center(
+          child: Text(
+            "Please log in to view your catalog and wishlist.",
+            style: TextStyle(fontSize: 16),
+          ),
+        ),
+      );
     }
+
+    final userId = currentUser!.uid; // ✅ safe use
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -77,31 +52,24 @@ class _CatalogPageState extends State<CatalogPage> {
         foregroundColor: Colors.black,
         elevation: 1,
         leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => HomePage()),
-              );
-            }),
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const HomePage()),
+            );
+          },
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.favorite, color: Colors.red),
             onPressed: () {
-              final wishlist =
-                  products.where((p) => p["isFavorite"] == true).toList();
-
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => WishlistPage(
-                    wishlist: wishlist,
-                    products: [],
-                  ),
+                  builder: (_) => WishlistPage(userId: userId),
                 ),
-              ).then((_) {
-                setState(() {}); // Refresh catalog when coming back
-              });
+              );
             },
           ),
         ],
@@ -109,7 +77,7 @@ class _CatalogPageState extends State<CatalogPage> {
       body: SafeArea(
         child: Column(
           children: [
-            /// Top bar search + filter
+            // 🔍 Search + Filter
             Padding(
               padding: const EdgeInsets.all(12.0),
               child: Row(
@@ -146,23 +114,11 @@ class _CatalogPageState extends State<CatalogPage> {
                     itemBuilder: (context) => [
                       const PopupMenuItem(
                         value: "Highest",
-                        child: Text("Highest"),
+                        child: Text("Highest Price"),
                       ),
                       const PopupMenuItem(
                         value: "Lowest",
-                        child: Text("Lowest"),
-                      ),
-                      const PopupMenuItem(
-                        value: "Type 3",
-                        child: Text("Type 3"),
-                      ),
-                      const PopupMenuItem(
-                        value: "Type 4",
-                        child: Text("Type 4"),
-                      ),
-                      const PopupMenuItem(
-                        value: "Type 5",
-                        child: Text("Type 5"),
+                        child: Text("Lowest Price"),
                       ),
                     ],
                   ),
@@ -170,7 +126,7 @@ class _CatalogPageState extends State<CatalogPage> {
               ),
             ),
 
-            /// Category Chips
+            // 🔘 Category Chips
             SizedBox(
               height: 40,
               child: ListView(
@@ -180,29 +136,155 @@ class _CatalogPageState extends State<CatalogPage> {
                   _buildChip("All"),
                   _buildChip("Ink"),
                   _buildChip("SparePart"),
-                  _buildChip("Machine 1"),
-                  _buildChip("Machine 2"),
-                  _buildChip("Machine 3"),
+                  _buildChip("Machinery"),
+                  _buildChip("Type 4"),
+                  _buildChip("Type 5"),
                 ],
               ),
             ),
 
             const SizedBox(height: 12),
 
-            /// Grid of Products
+            // 🧩 Product Grid
             Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.all(12),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 0.75,
-                ),
-                itemCount: displayedProducts.length,
-                itemBuilder: (context, index) {
-                  final p = displayedProducts[index];
-                  return _buildProduct(p, products.indexOf(p));
+              child: StreamBuilder<QuerySnapshot>(
+                stream:
+                    firestoreService.getProductsByCategory(selectedCategory),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  List<Map<String, dynamic>> products = snapshot.data!.docs
+                      .map((doc) => {
+                            "id": doc.id,
+                            ...doc.data() as Map<String, dynamic>,
+                          })
+                      .toList();
+
+                  // Sort by filter
+                  if (selectedFilter == "Highest") {
+                    products.sort(
+                        (a, b) => (b["price"] ?? 0).compareTo(a["price"] ?? 0));
+                  } else if (selectedFilter == "Lowest") {
+                    products.sort(
+                        (a, b) => (a["price"] ?? 0).compareTo(b["price"] ?? 0));
+                  }
+
+                  return GridView.builder(
+                    padding: const EdgeInsets.all(12),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 0.75,
+                    ),
+                    itemCount: products.length,
+                    itemBuilder: (context, index) {
+                      final product = products[index];
+
+                      return FutureBuilder<bool>(
+                        future: firestoreService.isInWishlist(product['id']),
+                        builder: (context, snapshot) {
+                          final isFavorite = snapshot.data ?? false;
+
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.15),
+                                  blurRadius: 8,
+                                  spreadRadius: 2,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Stack(
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Expanded(
+                                      child: Center(
+                                        child: Image.network(
+                                          product["imageUrl"] ?? '',
+                                          fit: BoxFit.contain,
+                                          width: double.infinity,
+                                          errorBuilder:
+                                              (context, error, stackTrace) {
+                                            return const Icon(
+                                              Icons.broken_image,
+                                              size: 80,
+                                              color: Colors.red,
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      product["name"] ?? "Unknown",
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.blue,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    Text(
+                                      product["size"] ?? "",
+                                      style: const TextStyle(
+                                          fontSize: 14, color: Colors.black87),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      "Rp ${NumberFormat.decimalPattern().format(product["price"] ?? 0)}",
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                  ],
+                                ),
+                                Positioned(
+                                  top: 8,
+                                  right: 8,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      firestoreService.toggleWishlist(product);
+                                      setState(() {});
+                                    },
+                                    child: AnimatedSwitcher(
+                                      duration:
+                                          const Duration(milliseconds: 300),
+                                      transitionBuilder: (child, anim) =>
+                                          ScaleTransition(
+                                              scale: anim, child: child),
+                                      child: Icon(
+                                        isFavorite
+                                            ? Icons.favorite
+                                            : Icons.favorite_border,
+                                        key: ValueKey(isFavorite),
+                                        color: isFavorite
+                                            ? Colors.red
+                                            : Colors.grey,
+                                        size: 28,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
                 },
               ),
             ),
@@ -212,7 +294,6 @@ class _CatalogPageState extends State<CatalogPage> {
     );
   }
 
-  /// Category Chip Widget
   Widget _buildChip(String label) {
     bool isSelected = selectedCategory == label;
     return InkWell(
@@ -237,87 +318,6 @@ class _CatalogPageState extends State<CatalogPage> {
             fontWeight: FontWeight.w500,
           ),
         ),
-      ),
-    );
-  }
-
-  /// Product Card Widget with Wishlist
-  Widget _buildProduct(Map<String, dynamic> product, int index) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.15),
-            blurRadius: 8,
-            spreadRadius: 2,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          /// Main content
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Center(
-                  child: Image.asset(
-                    product["image"],
-                    height: 230,
-                    fit: BoxFit.contain,
-                    width: double.infinity,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Icon(Icons.broken_image,
-                          size: 80, color: Colors.red);
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                product["name"],
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.blue,
-                  letterSpacing: 0.2,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                "Rp ${NumberFormat.decimalPattern().format(product["price"])}",
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-
-          /// Heart icon
-          Positioned(
-            top: 8,
-            right: 8,
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  products[index]["isFavorite"] =
-                      !products[index]["isFavorite"];
-                });
-              },
-              child: Icon(
-                product["isFavorite"] ? Icons.favorite : Icons.favorite_border,
-                color: product["isFavorite"] ? Colors.red : Colors.grey,
-                size: 28,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
